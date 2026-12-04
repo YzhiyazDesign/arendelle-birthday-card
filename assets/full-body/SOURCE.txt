@@ -1,0 +1,13 @@
+MediaPipe Tasks Vision by Google, @mediapipe/tasks-vision 0.10.22-rc.20250304.
+Browser JS and both supported WebAssembly builds from the official npm package.
+The ES module filename is changed to vision.js for static servers serving JS MIME types.
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.22-rc.20250304
+npm archive integrity sha512-dElxVXMFGthshfIj+qAVm8KE2jmNo2p8oXFib8WzEjb7GNaX/ClWBc8UJfoSZwjEMVrdHJ4YUfa7P3ifl6MIWw==
+
+DeepLab-v3, MediaPipe Image Segmenter, FP32 (257 x 257), version 1.
+Source https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite
+Model card https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-DeepLab-V3
+SHA-256 ff36e24d40547fe9e645e2f4e8745d1876d6e38b332d39a82f0bf0f5d1d561b3
+The packaged metadata assigns class 15 to person among 21 Pascal VOC classes.
+
+Both components are distributed under Apache License 2.0. See LICENSE.

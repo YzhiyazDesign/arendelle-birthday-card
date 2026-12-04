@@ -1,0 +1,5 @@
+// Decode once and cap GPU upload sizes. Photographic scenery remains a backdrop;
+// fountain, water, rotation and zoom remain genuine real-time mesh rendering.
+let assetsPromise;
+async function load(path,maxSide){const image=new Image();image.decoding='async';await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=path;});const ratio=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.round(image.naturalWidth*ratio);canvas.height=Math.round(image.naturalHeight*ratio);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);return canvas;}
+export function preloadPhotoAssets(){if(!assetsPromise)assetsPromise=Promise.allSettled([load('assets/clock-square23.jpg',1280),load('assets/bronze-photo7.jpg',512),load('assets/stone-photo7.jpg',512)]).then(results=>({village:results[0].status==='fulfilled'?results[0].value:null,bronze:results[1].status==='fulfilled'?results[1].value:null,stone:results[2].status==='fulfilled'?results[2].value:null}));return assetsPromise;}

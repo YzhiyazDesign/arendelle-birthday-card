@@ -1,0 +1,207 @@
+/* A printed birthday invitation with an illuminated castle frontispiece. */
+body[data-view="greeting"] { background: var(--bg); }
+.greeting {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 34px);
+}
+.greeting-frame {
+  width: min(100%, 452px);
+  height: min(816px, calc(100svh - 52px));
+  min-height: 630px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f6fbff;
+  background: #092a44;
+  border-radius: 12px;
+  box-shadow: 0 26px 64px -28px #143b5b64, 0 3px 12px #16395014;
+}
+.greeting-frame::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: 1;
+  border: 1px solid #c5e7f63d;
+  border-radius: 6px;
+  pointer-events: none;
+}
+#sealedLetter {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-color: #f3f5f3;
+  transition: opacity .4s ease;
+}
+.greeting-frame[data-letter="revealing"] #sealedLetter { opacity: 0; pointer-events: none; }
+.greeting-frame .greeting-top { z-index: 3; pointer-events: none; }
+.greeting-top button { pointer-events: auto; }
+.greeting-frame:is([data-letter="closed"], [data-letter="opening"]) .greeting-bottom { visibility: hidden; }
+.greeting-frame[data-letter="opening"] #openingProgress {
+  position: absolute;
+  width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%);
+}
+.castle-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.castle-art {
+  width: 100%; height: 78%; display: block; object-fit: cover; object-position: 50% 0%;
+  transform: scale(1.012); transform-origin: center 25%;
+  transition: filter .8s ease-out;
+}
+.castle-veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #092a4400 35%, #092a4452 47%, #092a44ee 69%, #092a44 78%);
+}
+.castle-light {
+  position: absolute; inset: -15% -40%;
+  background: linear-gradient(113deg, transparent 42%, #b8e9ff00 47%, #d3f3ff80 50%, #b8e9ff00 53%, transparent 60%);
+  transform: translateX(-60%); opacity: 0; mix-blend-mode: screen; pointer-events: none;
+}
+.greeting-top {
+  position: absolute; inset: 16px 26px auto;
+  display: flex; justify-content: space-between; align-items: center; z-index: 2;
+}
+.greeting-mark { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.35; }
+.skip-greeting, .replay-animation, .return-greeting {
+  min-height: 44px;
+  background: transparent; border: 0; padding: 8px 2px;
+  color: #e5f4fb; font-size: .8125rem; line-height: 1.4;
+  text-underline-offset: .3em;
+}
+.replay-animation:hover, .return-greeting:hover { text-decoration: underline; }
+.skip-greeting {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 15px; border: 1px solid #bda18a; border-radius: 999px;
+  color: #604331; background: #f2e5d7;
+}
+.skip-greeting:hover { background: #ead8c6; }
+.skip-greeting:active { background: #dfc8b3; }
+.skip-greeting span { font-size: .9375rem; }
+.greeting .skip-greeting:focus-visible { outline: 2px solid #754e36; outline-offset: 3px; }
+.greeting-copy {
+  position: absolute;
+  inset: auto clamp(24px, 7.4%, 38px) 52px;
+  text-align: left;
+}
+.greeting h1, .greeting h2 {
+  color: #fcfdfe;
+  font-family: var(--display-face); font-weight: 500;
+  text-wrap: balance; margin: 0; letter-spacing: .018em;
+}
+.greeting h1 { font-size: clamp(1.875rem, 7.7vw, 2.35rem); line-height: 1.32; }
+.greeting h2 { font-size: clamp(2.25rem, 10vw, 3rem); line-height: 1.2; outline: none; }
+.greeting p { font-size: .9375rem; line-height: 1.7; color: #e2edf5; margin: 12px 0 22px; }
+.open-greeting {
+  min-height: 48px; background: #e8f5fa; color: #173d58;
+  display: inline-flex; align-items: center; justify-content: center; gap: 17px;
+  border: 1px solid #effaff; border-radius: 6px; padding: 12px 18px;
+  font-size: .9375rem; font-weight: 600;
+  box-shadow: 0 3px 9px #041c2c2b;
+  transition: background .18s, transform .18s ease-out;
+}
+.open-greeting:hover { background: #fff; }
+.open-greeting:active { transform: translateY(1px); background: #cee6f2; }
+.open-greeting svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.greeting button:focus-visible { outline: 3px solid #fff1cf; outline-offset: 3px; }
+.greeting-bottom {
+  position: absolute; bottom: 21px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; color: #c3dcea;
+}
+.greeting-bottom span { width: 31px; height: 1px; background: currentColor; opacity: .5; }
+.greeting-bottom svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1; }
+.castle-stars { position: absolute; inset: 0; pointer-events: none; }
+.castle-star {
+  position: absolute; width: var(--star-size); height: var(--star-size); left: var(--star-x); top: var(--star-y);
+  stroke: #d3f5ff; stroke-width: .8; fill: #e2faff80; opacity: .40;
+}
+.castle-spark { position: absolute; left: var(--star-x); top: var(--star-y); height: 2px; width: 2px; border-radius: 50%; background: #e0f8ff; opacity: .5; }
+.greeting-frame.playing .castle-art { animation: castle-awakens 4.4s cubic-bezier(.22,1,.36,1) both; }
+.greeting-frame.playing .castle-light { animation: light-arrives 4.4s ease-in-out both; }
+.greeting-frame.playing .castle-star { animation: star-awakens 2.2s ease-in-out var(--star-delay) 2 both; }
+.greeting-frame.playing .castle-spark { animation: spark-rises 3.5s ease-out var(--star-delay) both; }
+.birthday-message { animation: wish-arrives .66s cubic-bezier(.22,1,.36,1) both; }
+.greeting .opening-progress { min-height: 142px; display: flex; align-items: end; font-size: .9375rem; margin: 0; }
+.return-greeting { color: var(--ink); }
+body[data-view="photo"] .paper { box-shadow: 0 18px 44px -17px #213f5c40, 0 1px 5px #213f5c1c; }
+body[data-view="photo"] footer { color: var(--muted); }
+.noscript-note { position: fixed; bottom: 8px; inset-inline: 20px; text-align: center; color: white; background: #092a44; padding: 10px; font-size: .875rem; }
+@keyframes castle-awakens { from { transform: scale(1.012); } 55% { filter: brightness(1.12); } to { transform: scale(1.045); filter: brightness(1.04); } }
+@keyframes light-arrives { 0% { opacity: 0; transform: translateX(-55%); } 28%,70% { opacity: .65; } 100% { opacity: 0; transform: translateX(55%); } }
+@keyframes star-awakens { 0%,100% { opacity: .3; transform: scale(.75); } 50% { opacity: .95; transform: scale(1.15); } }
+@keyframes spark-rises { 0% { opacity: 0; transform: translateY(12px); } 30% { opacity: .75; } 100% { opacity: 0; transform: translateY(-28px); } }
+@keyframes wish-arrives { from { opacity: .15; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (min-width: 850px) {
+  .greeting { padding: 48px 36px; }
+  .greeting-frame { width: min(900px, 100%); height: clamp(470px, 68svh, 600px); min-height: 0; }
+  .castle-scene { right: 47%; }
+  .castle-art { height: 100%; object-position: 50% 0; }
+  .castle-veil { background: linear-gradient(90deg, transparent 70%, #092a4466 88%, #092a44 100%); }
+  .greeting-copy { inset: 0 6% 0 55%; display: flex; flex-direction: column; justify-content: center; }
+  .greeting h1 { font-size: clamp(2rem, 3vw, 2.55rem); }
+  .greeting h2 { font-size: clamp(2.5rem, 3.7vw, 3.1rem); }
+  .greeting-bottom { left: 73.5%; bottom: 26px; }
+}
+@media (max-width: 600px) {
+  .greeting { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+  .greeting-frame { height: calc(100svh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom))); min-height: 600px; }
+  .greeting-top { inset: 13px 18px auto; justify-content: flex-start; gap: 14px; }
+  .greeting-copy { bottom: 41px; }
+  .greeting-bottom { bottom: 16px; }
+}
+@media (max-height: 680px) and (max-width: 849px) {
+  .greeting h1 { font-size: 1.8125rem; }
+  .greeting h2 { font-size: 2.125rem; }
+  .greeting-copy { bottom: 35px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sealedLetter { transition: none; }
+  .castle-art, .castle-light, .castle-star, .castle-spark, .birthday-message { animation: none !important; transition: none !important; }
+}
+
+/* The engraved ends keep their proportions while the ruled paper repeats vertically. */
+.greeting-frame.opened {
+  width: min(100%, 560px); height: auto; min-height: 0;
+  container-type: inline-size;
+  overflow: visible; background: transparent; box-shadow: none;
+}
+.greeting-frame.opened::after, .greeting-frame.opened .castle-scene,
+.greeting-frame.opened .greeting-bottom { display: none; }
+.greeting-frame.opened .greeting-top {
+  position: relative; inset: auto; margin: 0 0 12px;
+  padding: 0 2px; justify-content: space-between;
+}
+body[data-view="greeting"] .greeting-frame.opened .music-toggle { position: static; }
+.greeting-frame.opened .greeting-copy {
+  display: block; position: relative; inset: auto;
+  padding: clamp(78px, 23cqw, 129px) clamp(32px, 12cqw, 68px) clamp(74px, 21cqw, 118px);
+  color: #3e3126; border-radius: 12px;
+  background-color: #eadcc5;
+  background-image: url('assets/vintage-letter-top29.webp'), url('assets/vintage-letter-bottom29.webp'), url('assets/vintage-letter-paper29.webp');
+  background-position: center top, center bottom, center;
+  background-size: 100% auto;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  box-shadow: 0 8px 26px -15px #58442e66, 0 1px 3px #58442e24;
+}
+.greeting .birthday-message h2 {
+  color: #493425; text-align: center; font-weight: 500;
+  font-size: clamp(1.5rem, 7.4cqw, 2.45rem); line-height: 1.35;
+  margin: 0 0 clamp(18px, 4.5cqw, 26px);
+}
+.greeting .birthday-message p {
+  color: #403328; font-family: var(--display-face);
+  font-size: clamp(.94rem, 3.95cqw, 1.06rem); line-height: 1.82;
+  margin: 0 0 .85em;
+}
+.greeting .birthday-message .memory { margin-bottom: 0; }
+.birthday-actions {
+  margin-top: clamp(16px, 4cqw, 25px);
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px;
+}
+.birthday-actions .open-greeting {
+  color: #fff7e9; background: #684832; border-color: #60422f;
+  border-radius: 999px; gap: 9px; box-shadow: none;
+}
+.birthday-actions .open-greeting:hover { background: #563a28; }
+.birthday-actions .replay-animation { color: #634b39; text-decoration: underline; }
+.birthday-actions button:focus-visible { outline-color: #714d32; }
+

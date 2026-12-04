@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff"><title>一份生日魔法 · 阿伦黛尔合影</title>
+  <link rel="preload" as="image" href="assets/sealed-letter/lace-envelope27.webp">
+  <link rel="preload" as="image" href="assets/sealed-letter/rose-insert27.webp">
+  <link rel="preload" as="image" href="assets/sealed-letter/fountain-note27.webp">
+  <link rel="prefetch" as="image" href="assets/vintage-letter-top29.webp">
+  <link rel="prefetch" as="image" href="assets/vintage-letter-paper29.webp">
+  <link rel="prefetch" as="image" href="assets/vintage-letter-bottom29.webp">
+  <link rel="stylesheet" href="style.css?v=frame24"><link rel="stylesheet" href="greeting.css?v=stationery29"><link rel="stylesheet" href="journey.css?v=coffee28">
+  <link rel="stylesheet" href="sealed-letter.css?v=lace27">
+  <link rel="stylesheet" href="ejection.css?v=scene20">
+</head>
+<body data-view="preparing">
+<section class="gift-loading" id="giftLoading" aria-label="正在准备生日礼物"><svg class="loading-star" viewBox="0 0 64 64" aria-hidden="true"><path d="m32 4 6 22 22 6-22 6-6 22-6-22L4 32l22-6z"/><path d="M11 11 53 53M11 53 53 11"/></svg><h1>一点星光，正在赶来。</h1><p id="assetStatus" role="status">正在把那天的魔法，悄悄带回来。</p><button id="continueWithoutMusic" class="secondary" hidden>先打开贺卡</button></section>
+<audio id="giftMusic" preload="auto" loop></audio>
+<button class="music-toggle" id="musicToggle" aria-label="开启背景音乐" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></svg><span id="musicLabel">开启音乐</span></button>
+<p class="music-notice" id="musicNotice" role="status" hidden></p>
+<section class="greeting" id="greeting" aria-label="生日城堡贺卡" hidden>
+  <div class="greeting-frame" id="greetingFrame">
+    <div class="castle-scene" aria-hidden="true"><img class="castle-art" src="assets/castle-opening.png" alt="" fetchpriority="high"><div class="castle-light"></div><div class="castle-stars" id="castleStars"></div><div class="castle-veil"></div></div>
+    <div id="sealedLetter" hidden></div>
+    <div class="greeting-top">
+      <button class="skip-greeting" id="skipGreeting"><svg class="greeting-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v28M2 16h28M6 6l20 20M6 26 26 6M16 8l3 5 5 3-5 3-3 5-3-5-5-3 5-3z"/></svg>直接去合影 <span aria-hidden="true">↗</span></button>
+    </div>
+    <div class="greeting-copy">
+      <div id="invitation"><h1>有一份生日魔法，<br>想送给你。</h1><p>把那天的小小遗憾，变成今天的惊喜。</p><button class="open-greeting" id="openGreeting">开启你的生日魔法 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><p class="music-hint">轻柔的音乐，也为你准备好了。</p></div>
+      <div class="birthday-message" id="birthdayMessage" hidden>
+        <h2 tabindex="-1" id="birthdayTitle">奈奈，生日快乐～</h2>
+        <p class="wish">很开心能在深圳认识你。要不是上次和你一起去香港，我可能都不会留在深圳咯。现在想想，还好去了，也还好留下来了。</p>
+        <p class="wish">和你相处下来，觉得你真是个特别善良的宝宝。好喜欢你那双小鹿一样的眼睛，看人的时候扑闪扑闪的。</p>
+        <p class="wish">新的一岁，希望你想做的事都越来越顺，每天都开开心心的。我也有个小小的私心，希望以后能常常见到你呀。</p>
+        <p class="memory">上次去迪士尼，白天你陪我玩了转转杯，结果没来得及和你惦记的冰雪奇缘喷泉合影。我一直记着这件事，就用自己的设计，把那天阳光下的喷泉搬进了这张贺卡。奈奈，这次换我陪你拍啦～</p>
+        <div class="birthday-actions">
+          <button class="open-greeting" id="enterBooth">去补上那张合影 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+          <button class="replay-animation" id="replayAnimation">再拆一次贺卡</button>
+        </div>
+      </div>
+      <p class="opening-progress" id="openingProgress" role="status" hidden>正在打开生日贺卡…</p>
+    </div>
+    <div class="greeting-bottom" aria-hidden="true"><span></span><svg viewBox="0 0 24 24"><path d="m12 2 2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/></svg><span></span></div>
+  </div>
+</section>
+<main id="photoMain" data-display="scene" hidden>
+  <header><a class="wordmark" href="./" aria-label="贺卡首页"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M5 9l22 14M5 23L27 9M11 6l5 5 5-5M11 26l5-5 5 5M5 15l7-1-2-6M22 24l-2-6 7-1M5 17l7 1-2 6M22 8l-2 6 7 1"/></svg>阿伦黛尔照相馆</a><button class="return-greeting" id="returnGreeting">重看贺卡</button></header>
+  <section class="intro"><h1>补上那张合影。</h1><p>喷泉已经准备好了，就差你站进来。</p></section>
+  <section class="booth" aria-label="喷泉拍立得合影">
+    <div class="photo-wrap"><div class="paper" id="paper"><div class="picture"><canvas id="preview" width="736" height="992" aria-label="阿伦黛尔喷泉合影取景区"></canvas><div id="countdown" aria-live="assertive"></div><span class="live-tag" id="liveTag" hidden><i></i>人像已抠出</span><div id="loading">正在准备喷泉…</div><span class="flash" id="flash"></span></div><div class="caption"><span id="photoCaption">这个位置，留给你。</span><span class="location">Arendelle · a little moment for you</span><svg class="caption-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v34M3 20h34M8 8l24 24M8 32L32 8"/></svg></div>
+      <div id="ejectionStage" role="group" aria-label="拍立得正在出片" hidden>
+        <div id="ejectionGate" aria-hidden="true"><div id="ejectionFilm"></div></div>
+        <div id="ejectionCamera" aria-hidden="true"><img src="assets/instax-mini90-front.jpg" width="528" height="352" alt=""></div>
+        <button id="skipEjection" type="button">跳过动效</button>
+      </div>
+    </div></div>
+    <div class="controls">
+      <p id="status" role="status">喷泉前的位置，专门为你留着。</p>
+      <div class="actions" id="liveActions">
+        <button class="primary" id="uploadBtn" aria-label="上传全身照，自动抠图"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg><span id="uploadLabel">上传全身照</span></button>
+        <button class="shutter" id="shutter" aria-label="倒计时三秒拍照" hidden><span></span></button>
+      </div>
+      <div class="actions" id="savedActions" hidden><button class="secondary" id="retake">再拍一次</button><button class="primary" id="save">保存拍立得</button></div>
+      <p class="privacy" id="privacy">选单人全身照，头和鞋都入镜效果更好。照片只在本机处理。</p>
+      <details class="composition-picker" id="variantSwitcher" hidden><summary>换个构图 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="composition-options" aria-label="选择合影构图"><button data-composition="A" aria-pressed="true">偏侧合影</button><button data-composition="B" aria-pressed="false">居中合影</button><button data-composition="C" aria-pressed="false">双格大头贴</button></div></details>
+    </div>
+  </section>
+  <footer><span>愿今天的快乐，值得被好好收藏。</span></footer>
+</main>
+<input type="file" id="upload" accept="image/*" hidden>
+<dialog id="resultDialog"><button class="close" id="closeResult" aria-label="关闭照片">×</button><h2>这一次，我们拍到了。</h2><p>下一次，我们再去现场拍一张。</p><img id="resultImage" alt="你的喷泉拍立得合影"><p class="save-hint">长按图片保存，或点击下方下载</p><a id="downloadLink" download="阿伦黛尔-补上那张合影.png">保存这张纪念照</a></dialog>
+<noscript><p class="noscript-note">生日快乐。打开 JavaScript 后，就能欣赏城堡动画，用全身照制作喷泉合影。</p></noscript>
+<script src="assets/package/selfie_segmentation.js"></script><script src="mini-print.js?v=print18"></script><script src="ejection.js?v=scene20"></script><script src="app.js?v=frame24"></script><script src="sealed-letter.js?v=lace27"></script><script src="greeting.js?v=stationery29"></script>
+</body></html>
+

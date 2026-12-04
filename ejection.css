@@ -1,0 +1,90 @@
+/* The film travels behind the camera until its trailing edge clears the slot. */
+.paper { position: relative; scroll-margin-top: 56px; }
+#ejectionStage {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  isolation: isolate;
+  overflow: hidden;
+  background: #fff;
+  --print-time: 2800ms;
+}
+#ejectionStage[hidden] { display: none; }
+#ejectionGate, #ejectionFilm { position: absolute; inset: 0; }
+#ejectionGate {
+  z-index: 1;
+  clip-path: inset(0 0 47% 0);
+  animation: clear-print-slot var(--print-time) steps(1, end) both;
+}
+#ejectionFilm {
+  transform-origin: 50% 0;
+  animation: feed-mini-print var(--print-time) both;
+}
+#ejectionFilm canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: white;
+  box-shadow: 0 0 0 1px rgb(31 46 56 / 9%), 0 5px 16px rgb(31 46 56 / 14%);
+  pointer-events: none;
+}
+#ejectionCamera {
+  position: absolute;
+  top: 52.8%;
+  left: 15.5%;
+  width: 60%;
+  aspect-ratio: 300 / 352;
+  z-index: 2;
+  pointer-events: none;
+  animation: clear-camera var(--print-time) both;
+}
+#ejectionCamera img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The 528 × 352 official front view has white margins on either side. */
+  object-fit: cover;
+  object-position: center;
+}
+#ejectionCamera::after {
+  content: "";
+  position: absolute;
+  left: 24.5%;
+  top: .45%;
+  width: 66%;
+  height: max(1px, .7%);
+  border-radius: 50%;
+  background: #24272b;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 65%);
+}
+#skipEjection {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  right: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #435568;
+  font: inherit;
+  font-size: 13px;
+}
+@keyframes feed-mini-print {
+  0%, 13% { transform: translateY(53.2%) scale(.385); animation-timing-function: cubic-bezier(.30,.12,.66,.94); }
+  65%, 73% { transform: translateY(13%) scale(.385); animation-timing-function: cubic-bezier(.22,.75,.25,1); }
+  97%, 100% { transform: translateY(0) scale(1); }
+}
+@keyframes clear-print-slot {
+  0% { clip-path: inset(0 0 47% 0); }
+  71%, 100% { clip-path: inset(-3%); }
+}
+@keyframes clear-camera {
+  0% { transform: translateY(5%); opacity: 0; }
+  11%, 70% { transform: translateY(0); opacity: 1; }
+  88%, 100% { transform: translateY(14%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ejectionStage { display: none; }
+  #ejectionStage * { animation: none; }
+}
