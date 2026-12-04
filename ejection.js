@@ -32,7 +32,7 @@ const photoEjection = (() => {
     finish(current);
   }
 
-  async function play(preview, caption, {onPresent = () => {}, onDone = () => {}} = {}) {
+  async function play(preview, {onPresent = () => {}, onDone = () => {}} = {}) {
     stop();
     const request = {onPresent, onDone, presented:false};
     current = request;
@@ -52,7 +52,7 @@ const photoEjection = (() => {
       request.presented = true;
       onPresent(true);
       if (current !== request) return;
-      film.replaceChildren(exportMiniPrint(preview, caption));
+      film.replaceChildren(exportMiniPrint(preview));
       const rect = paper.getBoundingClientRect();
       const viewportHeight = document.documentElement.clientHeight;
       if (rect.top < 56 || rect.bottom > viewportHeight - 12) {

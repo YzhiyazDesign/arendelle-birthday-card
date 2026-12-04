@@ -44,7 +44,6 @@ function setUI(){
   const editable=booth.dataset.display==='print' && personReady && !uploadPending;
   if(!sceneReady&&!uploadPending){$('loading').hidden=false;$('loading').textContent='正在准备喷泉背景…';}
   $('liveActions').hidden=frozen;$('savedActions').hidden=!frozen;
-  $('liveTag').hidden=frozen||!editable;
   $('shutter').hidden=frozen||!editable;
   $('saveCurrent').hidden=frozen||taking||!editable||!sceneReady;
   $('variantSwitcher').hidden=!editable||frozen;
@@ -54,7 +53,6 @@ function setUI(){
   $('uploadBtn').disabled=taking;
   $('shutter').disabled=taking||uploadPending||!personReady||!sceneReady;
   $('returnGreeting').disabled=taking;
-  $('photoCaption').textContent='这一次，我们拍到了。';
   document.querySelectorAll('[data-composition]').forEach(b=>{b.disabled=taking;b.setAttribute('aria-pressed',String(b.dataset.composition===variant));});
 }
 function applyVariant(key){if(taking)return;photoSave.clear();variant=key;document.body.dataset.variant=key;const u=new URL(location.href);u.searchParams.set('variant',key);history.replaceState(null,'',u);frozen=false;firstShot=null;$('paper').classList.remove('captured','printing');setUI();render();}
@@ -212,7 +210,7 @@ function showUploadedPrint(){
   const revision=ejectionRevision;
   ejectionRevision=0;
   let presented=false;
-  void photoEjection.play(canvas,$('photoCaption').textContent,{
+  void photoEjection.play(canvas,{
     onPresent(animate){
       presented=true;
       setDisplay(animate?'ejecting':'print');

@@ -1,7 +1,7 @@
 // The mini film is 54 × 86 mm with a 46 × 62 mm image.
 const MINI_PRINT_PIXELS_PER_MM = 16;
 
-function exportMiniPrint(photo, caption = '这一次，我们拍到了。') {
+function exportMiniPrint(photo) {
   const unit = MINI_PRINT_PIXELS_PER_MM;
   const paper = document.createElement('canvas');
   paper.width = 54 * unit;
@@ -11,13 +11,6 @@ function exportMiniPrint(photo, caption = '这一次，我们拍到了。') {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, 54, 86);
   ctx.drawImage(photo, 4, 4, 46, 62);
-
-  ctx.fillStyle = '#4b6075';
-  ctx.font = '2.85px KaiTi, STKaiti, serif';
-  ctx.fillText(caption, 4, 75);
-  ctx.fillStyle = '#5e7083';
-  ctx.font = '1.55px "Microsoft YaHei", "PingFang SC", sans-serif';
-  ctx.fillText('Arendelle · a little moment for you', 4, 79);
 
   ctx.translate(47, 76);
   ctx.strokeStyle = '#9cadc4';
