@@ -9,7 +9,7 @@
   <link rel="prefetch" as="image" href="assets/vintage-letter-top29.webp">
   <link rel="prefetch" as="image" href="assets/vintage-letter-paper29.webp">
   <link rel="prefetch" as="image" href="assets/vintage-letter-bottom29.webp">
-  <link rel="stylesheet" href="style.css?v=frame24"><link rel="stylesheet" href="greeting.css?v=stationery29"><link rel="stylesheet" href="journey.css?v=coffee28">
+  <link rel="stylesheet" href="style.css?v=adjust30"><link rel="stylesheet" href="greeting.css?v=stationery29"><link rel="stylesheet" href="journey.css?v=coffee28">
   <link rel="stylesheet" href="sealed-letter.css?v=lace27">
   <link rel="stylesheet" href="ejection.css?v=scene20">
 </head>
@@ -55,6 +55,42 @@
       </div>
     </div></div>
     <div class="controls">
+      <details class="photo-adjust" id="photoAdjust" hidden>
+        <summary>调整合影 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+        <div class="adjust-body" role="group" aria-label="选择调整人物或喷泉">
+          <input class="adjust-choice" type="radio" name="adjustSubject" id="adjustPerson" checked>
+          <label class="adjust-choice-label" for="adjustPerson">人物</label>
+          <input class="adjust-choice" type="radio" name="adjustSubject" id="adjustFountain">
+          <label class="adjust-choice-label" for="adjustFountain">喷泉</label>
+          <button class="adjust-reset" type="button" id="resetPhotoAdjust" aria-label="恢复人物和喷泉的默认大小与位置">全部复位</button>
+          <fieldset class="adjust-group" id="personAdjustGroup">
+            <legend class="adjust-sr">人物</legend>
+            <div class="adjust-row">
+              <label for="personScale">大小</label>
+              <input id="personScale" type="range" min="65" max="165" step="1" value="100" aria-label="人物大小" aria-valuetext="100%">
+              <output id="personScaleValue" for="personScale" aria-hidden="true">100%</output>
+            </div>
+            <div class="adjust-row">
+              <label for="personHeight">上下位置</label>
+              <input id="personHeight" type="range" min="-18" max="18" step="1" value="0" aria-label="人物上下位置" aria-valuetext="原位">
+              <output id="personHeightValue" for="personHeight" aria-hidden="true">原位</output>
+            </div>
+          </fieldset>
+          <fieldset class="adjust-group" id="fountainAdjustGroup">
+            <legend class="adjust-sr">喷泉</legend>
+            <div class="adjust-row">
+              <label for="fountainScale">大小</label>
+              <input id="fountainScale" type="range" min="75" max="135" step="1" value="100" aria-label="喷泉大小" aria-valuetext="100%">
+              <output id="fountainScaleValue" for="fountainScale" aria-hidden="true">100%</output>
+            </div>
+            <div class="adjust-row">
+              <label for="fountainHeight">上下位置</label>
+              <input id="fountainHeight" type="range" min="-15" max="15" step="1" value="0" aria-label="喷泉上下位置" aria-valuetext="原位">
+              <output id="fountainHeightValue" for="fountainHeight" aria-hidden="true">原位</output>
+            </div>
+          </fieldset>
+        </div>
+      </details>
       <p id="status" role="status">喷泉前的位置，专门为你留着。</p>
       <div class="actions" id="liveActions">
         <button class="primary" id="uploadBtn" aria-label="上传全身照，自动抠图"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg><span id="uploadLabel">上传全身照</span></button>
@@ -70,6 +106,6 @@
 <input type="file" id="upload" accept="image/*" hidden>
 <dialog id="resultDialog"><button class="close" id="closeResult" aria-label="关闭照片">×</button><h2>这一次，我们拍到了。</h2><p>下一次，我们再去现场拍一张。</p><img id="resultImage" alt="你的喷泉拍立得合影"><p class="save-hint">长按图片保存，或点击下方下载</p><a id="downloadLink" download="阿伦黛尔-补上那张合影.png">保存这张纪念照</a></dialog>
 <noscript><p class="noscript-note">生日快乐。打开 JavaScript 后，就能欣赏城堡动画，用全身照制作喷泉合影。</p></noscript>
-<script src="assets/package/selfie_segmentation.js"></script><script src="mini-print.js?v=print18"></script><script src="ejection.js?v=scene20"></script><script src="app.js?v=frame24"></script><script src="sealed-letter.js?v=lace27"></script><script src="greeting.js?v=stationery29"></script>
+<script src="assets/package/selfie_segmentation.js"></script><script src="mini-print.js?v=print18"></script><script src="ejection.js?v=scene20"></script><script src="fountain-fallback.js?v=adjust30"></script><script src="app.js?v=adjust30"></script><script src="sealed-letter.js?v=lace27"></script><script src="greeting.js?v=stationery29"></script>
 </body></html>
 

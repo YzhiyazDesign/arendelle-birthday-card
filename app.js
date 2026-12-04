@@ -4,6 +4,9 @@ const booth=$('photoMain'), picture=canvas.parentElement;
 const printWidth=canvas.width, printHeight=canvas.height;
 const background=new Image(),wideBackground=new Image(),phoneBackground=new Image();
 const STRIP_GAP=16;
+const framing = {personScale: 1, personHeight: 0, fountainScale: 1, fountainHeight: 0};
+const adjustmentPanel = $('photoAdjust');
+const adjustmentSliders = Array.from(adjustmentPanel.querySelectorAll('input[type="range"]'));
 let variant=new URLSearchParams(location.search).get('variant')||'A';if(!['A','B','C'].includes(variant))variant='A';
 let segmenter=null,initPromise=null,backgroundPromise=null,fallbackPromise=null;
 let uploadedPortrait=null,placeUpload=null,stillRequest=null,uploadPending=false;
@@ -43,7 +46,8 @@ function setUI(){
   $('liveActions').hidden=frozen;$('savedActions').hidden=!frozen;
   $('liveTag').hidden=frozen||!editable;
   $('shutter').hidden=frozen||!editable;
-  $('variantSwitcher').hidden=!editable;
+  $('variantSwitcher').hidden=!editable||frozen;
+  adjustmentPanel.hidden=!editable||frozen||taking;
   $('uploadLabel').textContent=uploadedPortrait?'更换全身照':'上传全身照';
   $('uploadBtn').setAttribute('aria-label',uploadedPortrait?'更换全身照，自动抠图':'上传全身照，自动抠图');
   $('uploadBtn').disabled=taking;
@@ -54,19 +58,56 @@ function setUI(){
 }
 function applyVariant(key){if(taking)return;variant=key;document.body.dataset.variant=key;const u=new URL(location.href);u.searchParams.set('variant',key);history.replaceState(null,'',u);frozen=false;firstShot=null;$('paper').classList.remove('captured','printing');setUI();render();}
 document.querySelectorAll('[data-composition]').forEach(b=>b.onclick=()=>applyVariant(b.dataset.composition));
+function readAdjustment(slider) {
+  const value = slider.valueAsNumber;
+  const height = slider.id.endsWith('Height');
+  const label = height && value !== 0
+    ? (value > 0 ? '上移 ' : '下移 ') + Math.abs(value) + '%'
+    : (height ? '原位' : value + '%');
+  framing[slider.id] = value / 100;
+  $(slider.id + 'Value').textContent = label;
+  slider.setAttribute('aria-valuetext', label);
+}
+for (const slider of adjustmentSliders) {
+  readAdjustment(slider);
+  slider.addEventListener('input', () => {
+    if (adjustmentPanel.hidden) return;
+    readAdjustment(slider);
+    if (!raf) render();
+  });
+}
+adjustmentPanel.addEventListener('toggle', () => {
+  if (!adjustmentPanel.open || adjustmentPanel.hidden || !matchMedia('(max-width: 700px)').matches) return;
+  const photo = $('paper').getBoundingClientRect();
+  if (photo.top < 0 && adjustmentPanel.getBoundingClientRect().bottom - photo.top < window.innerHeight) {
+    $('paper').scrollIntoView({block:'start', behavior:'instant'});
+  }
+});
+$('resetPhotoAdjust').addEventListener('click', () => {
+  if (adjustmentPanel.hidden) return;
+  for (const slider of adjustmentSliders) {
+    slider.value = slider.defaultValue;
+    readAdjustment(slider);
+  }
+  if (!raf) render();
+});
 function drawScene(c,w,h){
   if(fountain3D)c.drawImage(fountain3D.canvas,0,0,w,h);
   else if(bgReady){
     let plate=background;
     if(w>h && wideBackground.naturalWidth)plate=wideBackground;
     else if(booth.dataset.display==='scene' && w/h<=.65 && phoneBackground.naturalWidth)plate=phoneBackground;
+    if(booth.dataset.display!=='scene' &&
+       window.drawAdjustedFountainFallback?.(c,plate,w,h,framing.fountainScale,framing.fountainHeight))return;
     cover(c,plate,0,0,w,h);
   }
   else c.clearRect(0,0,w,h);
 }
 function isStrip(){return booth.dataset.display!=='scene' && variant==='C';}
 function panelHeight(){return isStrip()?(canvas.height-STRIP_GAP)/2:canvas.height;}
-function portraitBox(w,h,pose){return placeUpload(uploadedPortrait,w,h,variant,pose);}
+function portraitBox(w,h,pose){
+  return placeUpload(uploadedPortrait,w,h,variant,pose,framing.personScale,framing.personHeight);
+}
 function drawPerson(c,w,h,pose=0){
   if(!personReady||!uploadedPortrait)return;
   const {x,y,width,height}=portraitBox(w,h,pose);
@@ -81,11 +122,20 @@ function drawPerson(c,w,h,pose=0){
   }
   c.drawImage(uploadedPortrait,x,y,width,height);
 }
-function drawSingle(c,w,h,pose=0){drawScene(c,w,h);drawPerson(c,w,h,pose);}
+function drawSingle(c,w,h,pose=0){
+  c.save();
+  c.beginPath();
+  c.rect(0,0,w,h);
+  c.clip();
+  drawScene(c,w,h);
+  drawPerson(c,w,h,pose);
+  c.restore();
+}
 function updateFountain(capture=false){
   if(!fountain3D)return;
   const aspect=canvas.width/panelHeight(), fullScene=booth.dataset.display==='scene';
-  if(!fountain3D.update(performance.now()/1000,aspect,capture,fullScene))fountain3D=null;
+  const scale=fullScene?1:framing.fountainScale, lift=fullScene?0:framing.fountainHeight;
+  if(!fountain3D.update(performance.now()/1000,aspect,capture,fullScene,scale,lift))fountain3D=null;
   canvas.dataset.scene=fountain3D?'3d':'photo-fallback';
   if(fountain3D){
     const metrics=fountain3D.stats();
@@ -148,12 +198,13 @@ function preparePhotoFallback(){
     fallbackPromise=Promise.all([
       loadImage(background,'assets/clock-fountain23.jpg'),
       loadImage(wideBackground,'assets/clock-fountain-wide23.jpg').catch(()=>{}),
-      loadImage(phoneBackground,'assets/clock-fountain-phone23.jpg').catch(()=>{})
+      loadImage(phoneBackground,'assets/clock-fountain-phone23.jpg').catch(()=>{}),
+      window.prepareFountainFallbackLayers?.().catch(()=>{})
     ]).then(()=>{bgReady=true;}).catch(error=>{fallbackPromise=null;throw error;});
   }
   return fallbackPromise;
 }
-window.preloadBoothBackground=()=>{if(!backgroundPromise)backgroundPromise=import('./fountain-3d.js?v=clock23').then(module=>{threeModule=module;return module.preloadPhotoAssets?.();}).catch(()=>preparePhotoFallback()).catch(e=>{backgroundPromise=null;throw e;});return backgroundPromise;};
+window.preloadBoothBackground=()=>{if(!backgroundPromise)backgroundPromise=import('./fountain-3d.js?v=adjust30').then(module=>{threeModule=module;return module.preloadPhotoAssets?.();}).catch(()=>preparePhotoFallback()).catch(e=>{backgroundPromise=null;throw e;});return backgroundPromise;};
 function showUploadedPrint(){
   if(!ejectionRevision||ejectionRevision!==sourceRevision||uploadPending||!personReady||
       (!fountain3D&&!bgReady)||document.hidden||document.body.dataset.view!=='photo')return;
@@ -170,13 +221,13 @@ function showUploadedPrint(){
       if(revision!==sourceRevision)return;
       if(presented){
         setDisplay('print');
-        status('人像已就位，点快门留下这张合影。');
+        status('人像已就位，可以调整合影，也可以直接拍照。');
       }else ejectionRevision=revision;
     }
   });
 }
 async function cutOutPhoto(original,revision){
-  const [cutout,placement]=await Promise.all([import('./upload-cutout.js?v=frame24'),import('./portrait-placement.js?v=frame24')]);
+  const [cutout,placement]=await Promise.all([import('./upload-cutout.js?v=frame24'),import('./portrait-placement.js?v=adjust30')]);
   if(revision!==sourceRevision)return;
   placeUpload=placement.placeUploadedPortrait;
   const frame=cutout.createUploadInput(original);

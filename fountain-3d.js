@@ -29,6 +29,11 @@ export async function createFountain({onFallback=()=>{}}={}){
  const distance=10.5/.87;
  camera.position.set(Math.sin(angle)*distance,2.72,Math.cos(angle)*distance);
  camera.lookAt(.32,3.45,0);
+ const fountain=new THREE.Group();
+ scene.add(fountain);
+ const frameUp=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+ const originDepth=camera.getWorldDirection(new THREE.Vector3()).dot(camera.position)*-1;
+ const frameHeight=2*originDepth*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
  scene.add(new THREE.HemisphereLight('#bbd7fa','#9c9789',.67));
  // The sun catches the right rim and throws the bowl shadow to the rear left.
  const sun=new THREE.DirectionalLight('#ffefd4',3.85);
@@ -54,7 +59,8 @@ export async function createFountain({onFallback=()=>{}}={}){
  if(stoneTexture){stoneTexture.wrapS=stoneTexture.wrapT=THREE.RepeatWrapping;stoneTexture.repeat.set(4,1);stone.map=stoneTexture;stone.bumpMap=stoneTexture;stone.bumpScale=.024;stone.color.set('#c1c1b9');}
  wood.map=textures.planks;wood.bumpMap=textures.planks;wood.bumpScale=.009;
  const rose=standard('#b27398'),blossom=standard('#ded0e4'),iron=standard('#38494e',.45,.45),lantern=standard('#d7bd83',.37,.1);
- const buckets=new Map(),geometries=new Set(),materials=new Set([bronze,bronzeEdge,stone,rimStone,darkStone,wood,trim,roof,roofEdge,windowMat,glassDark,leaf,rose,blossom,iron,lantern]);
+ const fountainBuckets=new Map(),villageBuckets=new Map(),geometries=new Set(),materials=new Set([bronze,bronzeEdge,stone,rimStone,darkStone,wood,trim,roof,roofEdge,windowMat,glassDark,leaf,rose,blossom,iron,lantern]);
+ let buckets=fountainBuckets;
  const matrix=new THREE.Matrix4(),pos=new THREE.Vector3(),quat=new THREE.Quaternion(),scale=new THREE.Vector3(),euler=new THREE.Euler();
  function staticPart(geometry,material,p=[0,0,0],s=[1,1,1],r=[0,0,0]){
   const g=geometry.index?geometry.toNonIndexed():geometry.clone();geometry.dispose();
@@ -171,7 +177,7 @@ export async function createFountain({onFallback=()=>{}}={}){
  // Open calyx supporting the crystal stem.
  for(let k=0;k<5;k++){const b=k/5*Math.PI*2;staticPart(basinPetal(.39,.51,.20,.04),stemBronze,[Math.sin(b)*.13,2.46,Math.cos(b)*.13],[1,1,1],[0,b,0]);}
  const o=new THREE.Object3D();
- addFountainGround(scene,{photographic:Boolean(villageTexture),geometries,materials});
+ addFountainGround(fountain,{photographic:Boolean(villageTexture),geometries,materials});
  // Norwegian-style gabled facades, pitched roofs, timber outlines and small windows.
  function house(x,z,w,h,d,paint,peak){
   const wall=standard(paint,.85);wall.map=textures.planks;wall.bumpMap=textures.planks;wall.bumpScale=.018;materials.add(wall);box(wall,x,h/2,z,w,h,d);
@@ -187,6 +193,7 @@ export async function createFountain({onFallback=()=>{}}={}){
   box(darkStone,x+w*.28,h+peak*.57,z-.23,.24,.94,.28);
  }
  if(!villageTexture){
+ buckets=villageBuckets;
  house(-5.1,-5.6,2.2,3.4,2.2,'#72859d',1.8);house(-2.8,-5.4,2.0,3.0,2.4,'#8d7e99',2.0);house(-.6,-6.2,2.2,3.1,2.3,'#b79866',2.3);house(1.9,-5.8,2.3,3.0,2.2,'#c5a363',2.1);house(4.4,-5.3,2.3,3.3,2.1,'#6aa2b8',2.15);house(6.7,-6,2.2,3.1,2.1,'#b7b2a8',1.9);
  // Fish-scale slate relief is a material atlas, avoiding thousands of extra tiles.
  for(const x of [-4,4.8]){
@@ -199,6 +206,7 @@ export async function createFountain({onFallback=()=>{}}={}){
  for(const x of [-3.8,3.9]){rod(iron,[x,.08,-1.9],[x,3.8,-1.9],.036);staticPart(new THREE.CylinderGeometry(.12,.17,.16,8),iron,[x,.12,-1.9]);const arm=new THREE.CatmullRomCurve3([new THREE.Vector3(x,3.6,-1.9),new THREE.Vector3(x+.18,3.9,-1.9),new THREE.Vector3(x+.48,3.86,-1.9),new THREE.Vector3(x+.53,3.61,-1.9)]);staticPart(new THREE.TubeGeometry(arm,12,.025,5,false),iron);box(lantern,x+.53,3.35,-1.9,.19,.35,.19);box(iron,x+.53,3.14,-1.9,.25,.05,.25);staticPart(new THREE.ConeGeometry(.21,.16,4),iron,[x+.53,3.60,-1.9],[1,1,1],[0,Math.PI/4,0]);for(const dx of [-.105,.105])for(const dz of [-.105,.105])rod(iron,[x+.53+dx,3.15,-1.9+dz],[x+.53+dx,3.54,-1.9+dz],.012);}
  }
  // Material thickness separates clear rims, faceted limbs, and the denser floral heart.
+ buckets=fountainBuckets;
  const iceFinish=createIceFinish();photoTextures.push(iceFinish);
  const ice=new THREE.MeshPhysicalMaterial({
   color:'#ece6f0',roughness:.15,metalness:0,transmission:mobile?.72:.80,
@@ -219,14 +227,16 @@ export async function createFountain({onFallback=()=>{}}={}){
  applyIceReflections({ice,frost,pane,sunDirection:sun.position});
  const sculpture=buildIceSculpture({staticPart,ice,frost,pane});
  // Merge static surfaces by material; hundreds of details become a few draw calls.
- for(const [material,list] of buckets){const g=mergeGeometries(list,false);if(g){geometries.add(g);const m=new THREE.Mesh(g,material);m.castShadow=!material.transmission||material===frost;m.receiveShadow=true;scene.add(m);}for(const item of list)item.dispose();}
+ for(const [group,parts] of [[fountain,fountainBuckets],[scene,villageBuckets]]){
+  for(const [material,list] of parts){const g=mergeGeometries(list,false);if(g){geometries.add(g);const m=new THREE.Mesh(g,material);m.castShadow=!material.transmission||material===frost;m.receiveShadow=true;group.add(m);}for(const item of list)item.dispose();}
+ }
 
  class GravityStream extends THREE.Curve{constructor(angle,index,overflow=false){super();this.angle=angle;this.overflow=overflow;this.height=.85+(index%3)*.07;this.duration=overflow?Math.sqrt(2*1.70/9.81):Math.sqrt(8*this.height/9.81);}getPoint(t,target=new THREE.Vector3()){const r=this.overflow?1.96+.30*t:.19+1.53*t,y=this.overflow?2.22-1.70*t*t:2.64-.44*t+4*this.height*t*(1-t);return target.set(Math.sin(this.angle)*r,y,Math.cos(this.angle)*r);}getTangent(t,target=new THREE.Vector3()){const dr=this.overflow?.30:1.53,dy=this.overflow?-3.40*t:-.44+4*this.height*(1-2*t);return target.set(Math.sin(this.angle)*dr,dy,Math.cos(this.angle)*dr).normalize();}}
  const curves=[];for(let n=0;n<8;n++)curves.push(new GravityStream(n/8*Math.PI*2,n));
  for(let n=0;n<16;n++)curves.push(new GravityStream(n/16*Math.PI*2+.10+Math.sin(n*3.1)*.025,n,true));
- const waterClock = createFountainWater(scene, curves, {geometries,materials},sun.position);
+ const waterClock = createFountainWater(fountain, curves, {geometries,materials},sun.position);
  const dropGeo=new THREE.SphereGeometry(1,4,3),dropMat=new THREE.MeshStandardMaterial({color:'#d3e1e8',roughness:.19,metalness:.12,transparent:true,opacity:.73,depthWrite:false});geometries.add(dropGeo);materials.add(dropMat);
- const drops=new THREE.InstancedMesh(dropGeo,dropMat,288);drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage);drops.renderOrder=3;scene.add(drops);
+ const drops=new THREE.InstancedMesh(dropGeo,dropMat,288);drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage);drops.renderOrder=3;fountain.add(drops);
  let width=mobile?560:700,height=0,renderWidth=0,lastAspect=0,failed=false,low=false,lastTime=null,frameTotal=0,frameCount=0,averageFrameMs=33.3,waterTime=0;
  const movingPoint=new THREE.Vector3(),movingTangent=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
  function setLow(){
@@ -238,7 +248,8 @@ export async function createFountain({onFallback=()=>{}}={}){
   }
  }
  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();failed=true;onFallback();});
- function update(time,aspect=.8,capture=false,fullScene=false){
+ let lastLift=0;
+ function update(time,aspect=.8,capture=false,fullScene=false,modelScale=1,lift=0){
   if(failed)return false;
   if(lastTime!==null){const dt=time-lastTime;if(dt>0&&dt<.25){averageFrameMs=averageFrameMs*.95+dt*1000*.05;frameTotal+=dt;frameCount++;if(frameCount>=45){if(frameTotal/frameCount>.055)setLow();frameTotal=0;frameCount=0;}}}lastTime=time;waterTime=time;
   const targetWidth=capture?900:fullScene?Math.round(Math.min(width,aspect*(mobile?840:1080))):width;
@@ -246,6 +257,15 @@ export async function createFountain({onFallback=()=>{}}={}){
   // to fit the basin and controls without moving or rotating the camera.
   const compact=fullScene && shortScene.matches;
   const fit=fullScene ? Math.min(compact ? .78 : 1,aspect/(46/62)) : 1;
+  const rise=lift*frameHeight/fit;
+  if(fountain.scale.x!==modelScale || lastLift!==rise){
+   // Anchor the scale at the basin footing. Translate in the camera's up direction
+   // so a height adjustment moves the same fraction of each print layout.
+   fountain.scale.setScalar(modelScale);
+   fountain.position.copy(frameUp).multiplyScalar(rise);
+   lastLift=rise;
+   renderer.shadowMap.needsUpdate=true;
+  }
   const shiftY=compact ? .08 : 0;
   if(aspect!==lastAspect || renderWidth!==targetWidth || camera.zoom!==fit ||
      Boolean(camera.view?.enabled)!==(shiftY!==0)){
