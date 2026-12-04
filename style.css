@@ -376,3 +376,38 @@ body[data-view="photo"]:has(#photoMain[data-display="scene"]) #musicToggle {
   }
 }
 
+.save-current {
+  min-height: 44px;
+  margin-top: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font-size: .9375rem;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+#resultDialog {
+  width: min(92vw, 410px);
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+#resultDialog .close { min-width: 44px; min-height: 44px; }
+#resultDialog #resultImage {
+  max-height: 52vh;
+  max-height: 52dvh;
+  width: auto;
+  object-fit: contain;
+  -webkit-touch-callout: default;
+}
+#resultDialog .save-hint {
+  font-size: .875rem;
+  margin: 12px 0;
+}
+.save-options { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+#resultDialog .save-options a {
+  display: inline-flex;
+  margin: 0;
+  font-size: .9375rem;
+  text-decoration: none;
+}
+

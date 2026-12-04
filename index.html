@@ -9,7 +9,7 @@
   <link rel="prefetch" as="image" href="assets/vintage-letter-top29.webp">
   <link rel="prefetch" as="image" href="assets/vintage-letter-paper29.webp">
   <link rel="prefetch" as="image" href="assets/vintage-letter-bottom29.webp">
-  <link rel="stylesheet" href="style.css?v=adjust30"><link rel="stylesheet" href="greeting.css?v=stationery29"><link rel="stylesheet" href="journey.css?v=coffee28">
+  <link rel="stylesheet" href="style.css?v=save31"><link rel="stylesheet" href="greeting.css?v=stationery29"><link rel="stylesheet" href="journey.css?v=coffee28">
   <link rel="stylesheet" href="sealed-letter.css?v=lace27">
   <link rel="stylesheet" href="ejection.css?v=scene20">
 </head>
@@ -96,7 +96,8 @@
         <button class="primary" id="uploadBtn" aria-label="上传全身照，自动抠图"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg><span id="uploadLabel">上传全身照</span></button>
         <button class="shutter" id="shutter" aria-label="倒计时三秒拍照" hidden><span></span></button>
       </div>
-      <div class="actions" id="savedActions" hidden><button class="secondary" id="retake">再拍一次</button><button class="primary" id="save">保存拍立得</button></div>
+      <button class="save-current" id="saveCurrent" type="button" hidden>保存当前合影</button>
+      <div class="actions" id="savedActions" hidden><button class="secondary" id="retake">再拍一次</button><button class="primary" id="save">保存照片到本地</button></div>
       <p class="privacy" id="privacy">选单人全身照，头和鞋都入镜效果更好。照片只在本机处理。</p>
       <details class="composition-picker" id="variantSwitcher" hidden><summary>换个构图 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="composition-options" aria-label="选择合影构图"><button data-composition="A" aria-pressed="true">偏侧合影</button><button data-composition="B" aria-pressed="false">居中合影</button><button data-composition="C" aria-pressed="false">双格大头贴</button></div></details>
     </div>
@@ -104,8 +105,18 @@
   <footer><span>愿今天的快乐，值得被好好收藏。</span></footer>
 </main>
 <input type="file" id="upload" accept="image/*" hidden>
-<dialog id="resultDialog"><button class="close" id="closeResult" aria-label="关闭照片">×</button><h2>这一次，我们拍到了。</h2><p>下一次，我们再去现场拍一张。</p><img id="resultImage" alt="你的喷泉拍立得合影"><p class="save-hint">长按图片保存，或点击下方下载</p><a id="downloadLink" download="阿伦黛尔-补上那张合影.png">保存这张纪念照</a></dialog>
+<dialog id="resultDialog" aria-labelledby="resultTitle">
+  <button class="close" id="closeResult" type="button" aria-label="关闭照片">×</button>
+  <h2 id="resultTitle">这一次，我们拍到了。</h2>
+  <p>下一次，我们再去现场拍一张。</p>
+  <img id="resultImage" alt="带白色相框和题字的喷泉合影">
+  <p class="save-hint" id="saveHint" role="status"></p>
+  <div class="save-options">
+    <button class="primary" type="button" id="systemSave" hidden>打开系统保存菜单</button>
+    <a class="secondary" id="downloadLink" download="阿伦黛尔-补上那张合影.png">下载照片（PNG）</a>
+  </div>
+</dialog>
 <noscript><p class="noscript-note">生日快乐。打开 JavaScript 后，就能欣赏城堡动画，用全身照制作喷泉合影。</p></noscript>
-<script src="assets/package/selfie_segmentation.js"></script><script src="mini-print.js?v=print18"></script><script src="ejection.js?v=scene20"></script><script src="fountain-fallback.js?v=adjust30"></script><script src="app.js?v=adjust30"></script><script src="sealed-letter.js?v=lace27"></script><script src="greeting.js?v=stationery29"></script>
+<script src="assets/package/selfie_segmentation.js"></script><script src="mini-print.js?v=print18"></script><script src="ejection.js?v=scene20"></script><script src="fountain-fallback.js?v=adjust30"></script><script src="photo-save.js?v=save31"></script><script src="app.js?v=save31"></script><script src="sealed-letter.js?v=lace27"></script><script src="greeting.js?v=stationery29"></script>
 </body></html>
 

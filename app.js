@@ -13,7 +13,7 @@ let uploadedPortrait=null,placeUpload=null,stillRequest=null,uploadPending=false
 let ejectionRevision=0;
 let personReady=false,bgReady=false,processing=null,activeInferenceRevision=0,sourceRevision=0,captureRevision=0;
 let fountain3D=null,threeModule=null,sceneLoadPromise=null,lastComposite=-100,sceneAttempted=false;
-let frozen=false,taking=false,raf=0,firstShot=null,savedURL=null;
+let frozen=false,taking=false,raf=0,firstShot=null;
 const status=t=>$('status').textContent=t;
 function loadImage(img,url){return new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});}
 function cover(c,image,x,y,w,h){
@@ -46,6 +46,7 @@ function setUI(){
   $('liveActions').hidden=frozen;$('savedActions').hidden=!frozen;
   $('liveTag').hidden=frozen||!editable;
   $('shutter').hidden=frozen||!editable;
+  $('saveCurrent').hidden=frozen||taking||!editable||!sceneReady;
   $('variantSwitcher').hidden=!editable||frozen;
   adjustmentPanel.hidden=!editable||frozen||taking;
   $('uploadLabel').textContent=uploadedPortrait?'更换全身照':'上传全身照';
@@ -56,7 +57,7 @@ function setUI(){
   $('photoCaption').textContent='这一次，我们拍到了。';
   document.querySelectorAll('[data-composition]').forEach(b=>{b.disabled=taking;b.setAttribute('aria-pressed',String(b.dataset.composition===variant));});
 }
-function applyVariant(key){if(taking)return;variant=key;document.body.dataset.variant=key;const u=new URL(location.href);u.searchParams.set('variant',key);history.replaceState(null,'',u);frozen=false;firstShot=null;$('paper').classList.remove('captured','printing');setUI();render();}
+function applyVariant(key){if(taking)return;photoSave.clear();variant=key;document.body.dataset.variant=key;const u=new URL(location.href);u.searchParams.set('variant',key);history.replaceState(null,'',u);frozen=false;firstShot=null;$('paper').classList.remove('captured','printing');setUI();render();}
 document.querySelectorAll('[data-composition]').forEach(b=>b.onclick=()=>applyVariant(b.dataset.composition));
 function readAdjustment(slider) {
   const value = slider.valueAsNumber;
@@ -190,7 +191,7 @@ async function sendSegmentationFrame(image,revision,request=null){
   try{await job;}finally{if(processing===job){processing=null;stillRequest=null;}}
 }
 function loop(t){
-  if(!photoEjection.active&&t-lastComposite>=32){lastComposite=t;render();}
+  if(!photoEjection.active&&!$('resultDialog').open&&t-lastComposite>=32){lastComposite=t;render();}
   raf=requestAnimationFrame(loop);
 }
 function preparePhotoFallback(){
@@ -264,6 +265,7 @@ $('upload').onchange=async e=>{
   const file=e.target.files[0];if(!file||taking)return;
   e.target.value='';
   const revision=++sourceRevision,url=URL.createObjectURL(file),image=new Image();
+  photoSave.clear();
   ejectionRevision=0;photoEjection.stop();
   personReady=false;uploadPending=true;
   frozen=false;firstShot=null;$('paper').classList.remove('printing','captured');
@@ -302,23 +304,42 @@ $('upload').onchange=async e=>{
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function countdown(revision){for(let n=3;n>0;n--){if(revision!==captureRevision)return false;$('countdown').textContent=n;await sleep(1000);}if(revision!==captureRevision)return false;$('countdown').textContent='';return true;}
 function flash(){const el=$('flash');el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}
-$('shutter').onclick=async()=>{if(!personReady||taking||frozen||(!fountain3D&&!bgReady))return;const revision=++captureRevision;taking=true;setUI();status(variant==='C'?'正在制作双格合影。':'准备好了吗？三秒后拍照。');if(!await countdown(revision))return;if(variant==='C'){updateFountain(true);const h=panelHeight();firstShot=document.createElement('canvas');firstShot.width=canvas.width;firstShot.height=h;drawSingle(firstShot.getContext('2d'),canvas.width,h,0);flash();status('第一格好了，正在为第二格取景。');if(!await countdown(revision))return;}render(true);frozen=true;flash();$('paper').classList.add('captured','printing');status('相纸正在显影，收藏这一刻…');setUI();$('save').disabled=true;await sleep(1000);if(revision!==captureRevision)return;taking=false;$('save').disabled=false;$('paper').classList.remove('printing');status('这一次，我们拍到了。');setUI();};
-$('retake').onclick=()=>{cancelCapture();frozen=false;firstShot=null;$('paper').classList.remove('captured');status(personReady?'准备好了，再点一次快门吧。':'选一张全身照，站进这个位置。');setUI();};
-$('save').onclick=async()=>{
-  if(!frozen||taking||$('save').disabled)return;
-  const revision=captureRevision;
-  $('save').disabled=true;
-  try{
-    const blob=await exportMiniPrintBlob(canvas);
-    if(!frozen||revision!==captureRevision||document.body.dataset.view!=='photo')return;
-    if(savedURL)URL.revokeObjectURL(savedURL);
-    savedURL=URL.createObjectURL(blob);
-    $('resultImage').src=savedURL;$('downloadLink').href=savedURL;
-    $('resultDialog').showModal();
-  }catch{status('图片生成失败，请重试。');}
-  finally{$('save').disabled=false;}
+$('shutter').onclick=async()=>{
+  if(!personReady||taking||frozen||(!fountain3D&&!bgReady))return;
+  const revision=++captureRevision;
+  photoSave.clear();
+  taking=true;setUI();
+  status(variant==='C'?'正在制作双格合影。':'准备好了吗？三秒后拍照。');
+  if(!await countdown(revision))return;
+  if(variant==='C'){
+    updateFountain(true);
+    const h=panelHeight();
+    firstShot=document.createElement('canvas');
+    firstShot.width=canvas.width;firstShot.height=h;
+    drawSingle(firstShot.getContext('2d'),canvas.width,h,0);
+    flash();status('第一格好了，正在为第二格取景。');
+    if(!await countdown(revision))return;
+  }
+  render(true);
+  frozen=true;
+  photoSave.prepare(canvas);
+  flash();$('paper').classList.add('captured','printing');
+  status('相纸正在显影，收藏这一刻…');
+  setUI();$('save').disabled=true;
+  await sleep(1000);
+  if(revision!==captureRevision)return;
+  taking=false;$('save').disabled=false;$('paper').classList.remove('printing');
+  status('这一次，我们拍到了。');setUI();
 };
-$('closeResult').onclick=()=>$('resultDialog').close();
+$('retake').onclick=()=>{photoSave.clear();cancelCapture();frozen=false;firstShot=null;$('paper').classList.remove('captured');status(personReady?'准备好了，再点一次快门吧。':'选一张全身照，站进这个位置。');setUI();};
+$('saveCurrent').onclick=()=>{
+  if($('saveCurrent').hidden)return;
+  render(true);
+  photoSave.save(canvas,true);
+};
+$('save').onclick=()=>{
+  if(frozen && !taking)photoSave.save(canvas);
+};
 async function usePhotoFallback(){
   fountain3D=null;
   canvas.dataset.scene='photo-fallback';
@@ -359,6 +380,7 @@ window.startPhotoBooth=async()=>{
   showUploadedPrint();
 };
 window.pausePhotoBooth=({background=false}={})=>{
+  if(!background)photoSave.clear();
   photoEjection.stop();
   cancelAnimationFrame(raf);raf=0;
   if(!background && uploadPending){
